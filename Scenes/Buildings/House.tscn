@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Buildings/House.cs" id="1_house"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_house"]
+size = Vector2(76, 60)
+
+[node name="House" type="StaticBody2D"]
+script = ExtResource("1_house")
+PopulationCapBonus = 4
+collision_layer = 1
+collision_mask = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_house")
+
+[node name="Body" type="Polygon2D" parent="."]
+color = Color(0.58, 0.43, 0.25, 1)
+polygon = PackedVector2Array(-38, 30, 38, 30, 38, -10, -38, -10)
+
+[node name="Roof" type="Polygon2D" parent="."]
+color = Color(0.66, 0.24, 0.12, 1)
+polygon = PackedVector2Array(-44, -10, 0, -34, 44, -10)
+
+[node name="NameLabel" type="Label" parent="."]
+offset_left = -24.0
+offset_top = -48.0
+offset_right = 24.0
+offset_bottom = -26.0
+theme_override_font_sizes/font_size = 12
+text = "House"

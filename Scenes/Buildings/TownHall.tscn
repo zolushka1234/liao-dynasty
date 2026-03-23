@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Buildings/TownHall.cs" id="1_townhall"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_townhall"]
+size = Vector2(120, 96)
+
+[node name="TownHall" type="StaticBody2D"]
+script = ExtResource("1_townhall")
+collision_layer = 1
+collision_mask = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_townhall")
+
+[node name="Base" type="Polygon2D" parent="."]
+color = Color(0.51, 0.34, 0.19, 1)
+polygon = PackedVector2Array(-60, 48, 60, 48, 60, -18, -60, -18)
+
+[node name="Roof" type="Polygon2D" parent="."]
+color = Color(0.67, 0.16, 0.13, 1)
+polygon = PackedVector2Array(-70, -18, 0, -58, 70, -18)
+
+[node name="NameLabel" type="Label" parent="."]
+offset_left = -38.0
+offset_top = -74.0
+offset_right = 38.0
+offset_bottom = -52.0
+theme_override_font_sizes/font_size = 12
+text = "TownHall"

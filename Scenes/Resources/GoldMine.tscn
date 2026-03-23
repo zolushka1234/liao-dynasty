@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Resources/ResourceNode.cs" id="1_res"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_mine"]
+size = Vector2(72, 58)
+
+[node name="GoldMine" type="StaticBody2D"]
+script = ExtResource("1_res")
+Type = 0
+Amount = 1200
+collision_layer = 1
+collision_mask = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_mine")
+
+[node name="Rock" type="Polygon2D" parent="."]
+color = Color(0.44, 0.43, 0.4, 1)
+polygon = PackedVector2Array(-36, 24, -24, -26, 8, -30, 36, -4, 28, 26)
+
+[node name="Ore" type="Polygon2D" parent="."]
+color = Color(1, 0.83, 0.16, 1)
+polygon = PackedVector2Array(-10, 4, -2, -10, 12, -2, 8, 10)
+
+[node name="AmountLabel" type="Label" parent="."]
+offset_left = -44.0
+offset_top = -48.0
+offset_right = 44.0
+offset_bottom = -30.0
+theme_override_font_sizes/font_size = 10
+text = "Gold: 1200"

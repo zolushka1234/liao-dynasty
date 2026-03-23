@@ -3,7 +3,14 @@ using System.Collections.Generic;
 
 public partial class Main : Node2D
 {
+	private const string UnitScenePath = "res://Scenes/Units/Unit.tscn";
+	private const float SpawnPadding = 24f;
+
+	[Export] public bool AutoSpawnEnabled = false;
+	[Export(PropertyHint.Range, "0,100,1")] public int SpawnsPerSecondPerTeam = 10;
+
 	private readonly List<Unit> _selectedUnits = new();
+	private readonly RandomNumberGenerator _rng = new();
 
 	private bool _isDragging = false;
 	private Vector2 _dragStartScreen;
@@ -12,20 +19,38 @@ public partial class Main : Node2D
 	private Vector2 _dragCurrentWorld;
 
 	private ColorRect _selectionBox;
+	private Label _resourceLabel;
 	private Node _unitsNode;
+	private Polygon2D _ground;
+	private GameEconomy _economy;
+	private PackedScene _unitScene;
+	private Rect2 _worldBounds = new Rect2(0f, 0f, 3000f, 2000f);
+	private int _spawnCounter = 0;
+	private double _playerSpawnAccumulator = 0.0;
+	private double _enemySpawnAccumulator = 0.0;
 
 	public override void _Ready()
 	{
 		_selectionBox = GetNode<ColorRect>("UI/SelectionBox");
+		_resourceLabel = GetNodeOrNull<Label>("UI/ResourceLabel");
 		_unitsNode = GetNode("Units");
+		_ground = GetNodeOrNull<Polygon2D>("Map/Ground");
+		_economy = GetNodeOrNull<GameEconomy>("Economy");
+		_unitScene = GD.Load<PackedScene>(UnitScenePath);
+		_rng.Randomize();
 
 		_selectionBox.Visible = false;
+		UpdateWorldBoundsFromGround();
+		_economy?.BindLabel(_resourceLabel);
 
 		GD.Print("Main ready");
 	}
 
 	public override void _UnhandledInput(InputEvent @event)
 	{
+		if (TryHandleSpawnHotkeys(@event))
+			return;
+
 		if (@event is InputEventMouseButton mouseButton)
 		{
 			if (mouseButton.ButtonIndex == MouseButton.Left)
@@ -51,6 +76,170 @@ public partial class Main : Node2D
 				UpdateSelectionDrag(mouseMotion.Position);
 			}
 		}
+	}
+
+	public override void _Process(double delta)
+	{
+		if (AutoSpawnEnabled && SpawnsPerSecondPerTeam > 0)
+		{
+			_playerSpawnAccumulator += SpawnsPerSecondPerTeam * delta;
+			_enemySpawnAccumulator += SpawnsPerSecondPerTeam * delta;
+		}
+
+		while (_playerSpawnAccumulator >= 1.0)
+		{
+			SpawnUnit(Unit.TeamType.Player);
+			_playerSpawnAccumulator -= 1.0;
+		}
+
+		while (_enemySpawnAccumulator >= 1.0)
+		{
+			SpawnUnit(Unit.TeamType.Enemy);
+			_enemySpawnAccumulator -= 1.0;
+		}
+	}
+
+	private bool TryHandleSpawnHotkeys(InputEvent @event)
+	{
+		if (@event is not InputEventKey keyEvent)
+			return false;
+
+		if (!keyEvent.Pressed || keyEvent.Echo)
+			return false;
+
+		if (keyEvent.Keycode == Key.Key1 || keyEvent.Keycode == Key.Kp1)
+		{
+			SpawnUnit(Unit.TeamType.Player);
+			return true;
+		}
+
+		if (keyEvent.Keycode == Key.Key2 || keyEvent.Keycode == Key.Kp2)
+		{
+			SpawnUnit(Unit.TeamType.Enemy);
+			return true;
+		}
+
+		if (keyEvent.Keycode == Key.Q)
+		{
+			return QueueWorkerFromNearestTownHall();
+		}
+
+		if (keyEvent.Keycode == Key.W)
+		{
+			return QueueSpearmanFromNearestBarracks();
+		}
+
+		return false;
+	}
+
+	private bool QueueWorkerFromNearestTownHall()
+	{
+		TownHall townHall = FindNearestNodeInGroup<TownHall>("player_town_halls", GetGlobalMousePosition());
+		if (townHall == null)
+			return false;
+
+		bool queued = townHall.QueueWorker();
+		GD.Print(queued ? "Queued worker" : "Failed to queue worker (resources/population)");
+		return queued;
+	}
+
+	private bool QueueSpearmanFromNearestBarracks()
+	{
+		Barracks barracks = FindNearestNodeInGroup<Barracks>("player_barracks", GetGlobalMousePosition());
+		if (barracks == null)
+			return false;
+
+		bool queued = barracks.QueueSpearman();
+		GD.Print(queued ? "Queued spearman" : "Failed to queue spearman (resources/population)");
+		return queued;
+	}
+
+	private T FindNearestNodeInGroup<T>(string groupName, Vector2 aroundPoint) where T : Node2D
+	{
+		var nodes = GetTree().GetNodesInGroup(groupName);
+		T nearest = null;
+		float nearestDist = float.MaxValue;
+
+		foreach (Node node in nodes)
+		{
+			if (node is not T typed)
+				continue;
+
+			float dist = typed.GlobalPosition.DistanceTo(aroundPoint);
+			if (dist < nearestDist)
+			{
+				nearestDist = dist;
+				nearest = typed;
+			}
+		}
+
+		return nearest;
+	}
+
+	private void SpawnUnit(Unit.TeamType team)
+	{
+		if (_unitScene == null)
+		{
+			GD.PushWarning($"Unit scene not found at {UnitScenePath}");
+			return;
+		}
+
+		Node instance = _unitScene.Instantiate();
+		if (instance is not Unit unit)
+		{
+			GD.PushWarning($"Scene {UnitScenePath} did not instantiate as Unit");
+			instance.QueueFree();
+			return;
+		}
+
+		unit.Team = team;
+		unit.GlobalPosition = GetRandomSpawnPosition();
+		unit.Name = $"{team}Spawn{++_spawnCounter}";
+		_unitsNode.AddChild(unit);
+
+		GD.Print("Spawned ", team, " at ", unit.GlobalPosition);
+	}
+
+	private Vector2 GetRandomSpawnPosition()
+	{
+		float minX = _worldBounds.Position.X + SpawnPadding;
+		float minY = _worldBounds.Position.Y + SpawnPadding;
+		float maxX = _worldBounds.End.X - SpawnPadding;
+		float maxY = _worldBounds.End.Y - SpawnPadding;
+
+		if (minX > maxX || minY > maxY)
+			return _worldBounds.GetCenter();
+
+		return new Vector2(
+			_rng.RandfRange(minX, maxX),
+			_rng.RandfRange(minY, maxY)
+		);
+	}
+
+	private void UpdateWorldBoundsFromGround()
+	{
+		if (_ground == null || _ground.Polygon.Length == 0)
+			return;
+
+		Vector2 firstWorldPoint = _ground.ToGlobal(_ground.Polygon[0]);
+		float minX = firstWorldPoint.X;
+		float minY = firstWorldPoint.Y;
+		float maxX = firstWorldPoint.X;
+		float maxY = firstWorldPoint.Y;
+
+		for (int i = 1; i < _ground.Polygon.Length; i++)
+		{
+			Vector2 worldPoint = _ground.ToGlobal(_ground.Polygon[i]);
+			minX = Mathf.Min(minX, worldPoint.X);
+			minY = Mathf.Min(minY, worldPoint.Y);
+			maxX = Mathf.Max(maxX, worldPoint.X);
+			maxY = Mathf.Max(maxY, worldPoint.Y);
+		}
+
+		_worldBounds = new Rect2(
+			new Vector2(minX, minY),
+			new Vector2(maxX - minX, maxY - minY)
+		);
 	}
 
 	private void BeginSelection(Vector2 screenPosition)
@@ -273,4 +462,5 @@ public partial class Main : Node2D
 
 		return new Rect2(topLeft, bottomRight - topLeft);
 	}
+	
 }

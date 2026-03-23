@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Resources/ResourceNode.cs" id="1_res"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_trunk"]
+radius = 16.0
+
+[node name="Tree" type="StaticBody2D"]
+script = ExtResource("1_res")
+Type = 1
+Amount = 450
+collision_layer = 1
+collision_mask = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 8)
+shape = SubResource("CircleShape2D_trunk")
+
+[node name="Trunk" type="Polygon2D" parent="."]
+color = Color(0.36, 0.2, 0.08, 1)
+polygon = PackedVector2Array(-7, 30, 7, 30, 7, -2, -7, -2)
+
+[node name="Canopy" type="Polygon2D" parent="."]
+color = Color(0.11, 0.53, 0.2, 1)
+polygon = PackedVector2Array(-30, 12, -12, -26, 12, -26, 30, 12, 0, 34)
+
+[node name="AmountLabel" type="Label" parent="."]
+offset_left = -32.0
+offset_top = -48.0
+offset_right = 45.0
+offset_bottom = -30.0
+theme_override_font_sizes/font_size = 10
+text = "Lumber: 450"

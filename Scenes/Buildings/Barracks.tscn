@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Buildings/Barracks.cs" id="1_barracks"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_barracks"]
+size = Vector2(104, 80)
+
+[node name="Barracks" type="StaticBody2D"]
+script = ExtResource("1_barracks")
+collision_layer = 1
+collision_mask = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_barracks")
+
+[node name="Body" type="Polygon2D" parent="."]
+color = Color(0.4, 0.31, 0.21, 1)
+polygon = PackedVector2Array(-52, 40, 52, 40, 52, -20, -52, -20)
+
+[node name="Roof" type="Polygon2D" parent="."]
+color = Color(0.32, 0.17, 0.08, 1)
+polygon = PackedVector2Array(-58, -20, 0, -48, 58, -20)
+
+[node name="NameLabel" type="Label" parent="."]
+offset_left = -36.0
+offset_top = -64.0
+offset_right = 36.0
+offset_bottom = -42.0
+theme_override_font_sizes/font_size = 12
+text = "Barracks"
