@@ -1,0 +1,53 @@
+[gd_scene format=3 uid="uid://c6r3do3mgua27"]
+
+[ext_resource type="PackedScene" uid="uid://bfyai11ih281n" path="res://Scenes/Units/Unit.tscn" id="1_glv2v"]
+[ext_resource type="Script" uid="uid://cmme31ccg5vll" path="res://Scripts/Managers/Main.cs" id="1_r0du0"]
+[ext_resource type="Script" uid="uid://drysfsake2i74" path="res://Scripts/Managers/RTSCamera.cs" id="4_cm0pq"]
+
+[node name="Main" type="Node2D" unique_id=425346677]
+script = ExtResource("1_r0du0")
+
+[node name="Map" type="Node2D" parent="." unique_id=890548631]
+
+[node name="Ground" type="Polygon2D" parent="Map" unique_id=1983612207]
+color = Color(0.06379701, 0.39555144, 0.2540748, 1)
+polygon = PackedVector2Array(0, 0, 3000, 0, 3000, 2000, 0, 2000, 0, 18.535797)
+uv = PackedVector2Array(-344, -80, -296, -32)
+
+[node name="Units" type="Node2D" parent="." unique_id=1426395559]
+
+[node name="Unit" parent="Units" unique_id=1174420307 instance=ExtResource("1_glv2v")]
+position = Vector2(400, 300)
+
+[node name="Unit2" parent="Units" unique_id=987122906 instance=ExtResource("1_glv2v")]
+position = Vector2(470, 320)
+
+[node name="Unit3" parent="Units" unique_id=1794441994 instance=ExtResource("1_glv2v")]
+position = Vector2(540, 300)
+
+[node name="Enemy1" parent="Units" unique_id=1716160437 instance=ExtResource("1_glv2v")]
+position = Vector2(500, 200)
+Team = 1
+
+[node name="Enemy2" parent="Units" unique_id=2041202834 instance=ExtResource("1_glv2v")]
+position = Vector2(600, 250)
+Team = 1
+
+[node name="Enemy3" parent="Units" unique_id=2122065917 instance=ExtResource("1_glv2v")]
+position = Vector2(550, 330)
+Team = 1
+
+[node name="Buildings" type="Node2D" parent="." unique_id=1299531282]
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1384230795]
+position = Vector2(500, 300)
+script = ExtResource("4_cm0pq")
+
+[node name="UI" type="CanvasLayer" parent="." unique_id=1769929107]
+
+[node name="SelectionBox" type="ColorRect" parent="UI" unique_id=688577986]
+visible = false
+offset_right = 40.0
+offset_bottom = 40.0
+mouse_filter = 2
+color = Color(0, 0.9098039, 0.9098039, 0.23529412)

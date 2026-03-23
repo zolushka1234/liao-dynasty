@@ -1,0 +1,44 @@
+[gd_scene format=3 uid="uid://bfyai11ih281n"]
+
+[ext_resource type="Script" uid="uid://qu7stk6rs1wa" path="res://Scripts/Units/Unit.cs" id="1_7bw4q"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_rxg2q"]
+radius = 18.0
+
+[node name="Unit" type="CharacterBody2D" unique_id=1174420307]
+script = ExtResource("1_7bw4q")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=911158397]
+shape = SubResource("CircleShape2D_rxg2q")
+
+[node name="Polygon2D" type="Polygon2D" parent="." unique_id=1586729166]
+color = Color(0.11414469, 0.38511813, 0.6486023, 1)
+polygon = PackedVector2Array(-20, -20, 20, -20, 20, 20, -20, 20)
+
+[node name="Label" type="Label" parent="." unique_id=178676507]
+offset_left = -6.0
+offset_top = -10.0
+offset_right = 34.0
+offset_bottom = 13.0
+text = "W"
+
+[node name="SelectionRing" type="Polygon2D" parent="." unique_id=61198740]
+visible = false
+color = Color(1, 1, 0.5764706, 0.3529412)
+polygon = PackedVector2Array(-28, -28, 28, -28, 28, 28, -28, 28)
+
+[node name="HpBar" type="ProgressBar" parent="." unique_id=582078917]
+offset_left = -20.0
+offset_top = -30.0
+offset_right = 20.0
+offset_bottom = -24.0
+value = 100.0
+show_percentage = false
+
+[node name="HpLabel" type="Label" parent="." unique_id=1227942365]
+offset_left = -15.0
+offset_top = -45.0
+offset_right = 25.0
+offset_bottom = -22.0
+theme_override_font_sizes/font_size = 10
+text = "100"
