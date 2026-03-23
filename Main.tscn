@@ -17,24 +17,24 @@ uv = PackedVector2Array(-344, -80, -296, -32)
 [node name="Units" type="Node2D" parent="." unique_id=1426395559]
 
 [node name="Unit" parent="Units" unique_id=1174420307 instance=ExtResource("1_glv2v")]
-position = Vector2(400, 300)
+position = Vector2(128, 361)
 
 [node name="Unit2" parent="Units" unique_id=987122906 instance=ExtResource("1_glv2v")]
-position = Vector2(470, 320)
+position = Vector2(152, 463)
 
 [node name="Unit3" parent="Units" unique_id=1794441994 instance=ExtResource("1_glv2v")]
-position = Vector2(540, 300)
+position = Vector2(146, 547)
 
 [node name="Enemy1" parent="Units" unique_id=1716160437 instance=ExtResource("1_glv2v")]
-position = Vector2(500, 200)
+position = Vector2(804, 324)
 Team = 1
 
 [node name="Enemy2" parent="Units" unique_id=2041202834 instance=ExtResource("1_glv2v")]
-position = Vector2(600, 250)
+position = Vector2(806, 404)
 Team = 1
 
 [node name="Enemy3" parent="Units" unique_id=2122065917 instance=ExtResource("1_glv2v")]
-position = Vector2(550, 330)
+position = Vector2(824, 487)
 Team = 1
 
 [node name="Buildings" type="Node2D" parent="." unique_id=1299531282]

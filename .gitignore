@@ -1,0 +1,36 @@
+# Godot 4+ ignores
+.import/
+.export/
+.export_presets.cfg
+*.translation
+
+# Godot editor files
+.godot/
+
+# Mono / C# (VERY IMPORTANT)
+.mono/
+data_*/
+mono_crash.*
+*.csproj
+*.sln
+*.user
+*.userprefs
+
+# Build outputs
+bin/
+obj/
+
+# VS Code
+.vscode/
+
+# Rider
+.idea/
+
+# Mac
+.DS_Store
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
